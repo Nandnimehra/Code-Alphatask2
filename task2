@@ -1,0 +1,89 @@
+def stock_portfolio_tracker():
+    # Hardcoded dictionary for stock prices (e.g., {"AAPL": 180, "TSLA": 250})
+    stock_prices = {
+        "AAPL": 180.50,
+        "TSLA": 250.75,
+        "GOOG": 135.20,
+        "AMZN": 140.90,
+        "MSFT": 350.00
+    }
+    
+    portfolio = {}
+    total_investment_value = 0.0
+    
+    print("Welcome to the Simple Stock Portfolio Tracker.")
+    print("Available stocks and their prices:")
+    # Display the available stock prices
+    for ticker, price in stock_prices.items():
+        print(f"  {ticker}: ${price:.2f}")
+
+    # 1. User inputs stock names and quantity
+    print("\nPlease enter your stock holdings (or type 'done' to finish):")
+    
+    while True:
+        # Get stock ticker
+        ticker = input("Enter stock ticker (e.g., AAPL): ").upper()
+        if ticker == 'DONE':
+            break
+            
+        if ticker not in stock_prices:
+            print(f"Error: Ticker '{ticker}' not found in the price list. Try again.")
+            continue
+            
+        # Get quantity
+        try:
+            quantity = int(input(f"Enter quantity for {ticker}: "))
+            if quantity < 0:
+                 print("Error: Quantity must be a non-negative whole number.")
+                 continue
+            portfolio[ticker] = quantity
+        except ValueError:
+            print("Error: Invalid quantity. Please enter a whole number.")
+            continue
+
+    # Calculate total investment value
+    print("\nCalculating portfolio value...")
+    print("--- Your Portfolio ---")
+    
+    for ticker, quantity in portfolio.items():
+        price = stock_prices.get(ticker, 0) # Get price from hardcoded dictionary
+        stock_value = price * quantity
+        total_investment_value += stock_value
+        print(f"  {ticker} | Quantity: {quantity} | Price: ${price:.2f} | Value: ${stock_value:.2f}")
+    
+    # 2. Display total investment value
+    print("\n" + "="*30)
+    print(f"TOTAL INVESTMENT VALUE: ${total_investment_value:.2f}")
+    print("="*30)
+
+    # 3. Optionally save the result in a .txt or .csv file
+    save_option = input("Do you want to save the results to a file? (yes/no): ").lower()
+    
+    if save_option == 'yes':
+        file_name = input("Enter file name (e.g., portfolio.txt or portfolio.csv): ")
+        try:
+            with open(file_name, 'w') as file:
+                file.write("--- Stock Portfolio Report ---\n")
+                file.write(f"Total Investment Value: ${total_investment_value:.2f}\n\n")
+                file.write("Holdings:\n")
+                
+                # Write individual stock holdings
+                if file_name.endswith('.csv'):
+                    file.write("Ticker,Quantity,Price,Value\n")
+                    for ticker, quantity in portfolio.items():
+                        price = stock_prices.get(ticker, 0)
+                        stock_value = price * quantity
+                        file.write(f"{ticker},{quantity},{price:.2f},{stock_value:.2f}\n")
+                else: # Default to simple text format
+                    for ticker, quantity in portfolio.items():
+                        price = stock_prices.get(ticker, 0)
+                        stock_value = price * quantity
+                        file.write(f"  {ticker}: Quantity={quantity}, Price=${price:.2f}, Value=${stock_value:.2f}\n")
+
+            print(f"✅ Portfolio data successfully saved to {file_name}")
+            
+        except Exception as e:
+            print(f"Error saving file: {e}")
+
+# Uncomment the line below to run the Stock Portfolio Tracker
+# stock_portfolio_tracker()
